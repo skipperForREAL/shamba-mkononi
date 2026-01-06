@@ -1,0 +1,42 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+const ProtectedRoute = ({ children, role }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (role && user.role !== role) {
+    // Redirect to appropriate dashboard or home
+    if (user.role === "admin") {
+      return <Navigate to="/dashboard/admin" replace />;
+    } else if (user.role === "seller") {
+      return <Navigate to="/dashboard/seller" replace />;
+    } else if (user.role === "buyer") {
+      return <Navigate to="/dashboard/buyer" replace />;
+    }
+    return <Navigate to="/" replace />;
+  }
+
+  // Check seller approval for seller routes
+  if (role === "seller" && !user.is_approved) {
+    // Still allow access but show warning in dashboard
+    return children;
+  }
+
+  return children;
+};
+
+export default ProtectedRoute;
+
+
